@@ -1,0 +1,4 @@
+# Production container runtime dependencies (local SQLite dev requires zero pip installs).
+# Keep pinned versions updated regularly for security patches.
+gunicorn==23.0.0
+psycopg[binary]==3.2.6

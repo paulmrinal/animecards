@@ -1,0 +1,20 @@
+services:
+  animecards:
+    build: .
+    restart: unless-stopped
+    # Bind strictly to loopback on the host; terminate HTTPS via Caddy, Nginx,
+    # or `tailscale serve https / http://127.0.0.1:8080` for iPhone access.
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - .env
+    environment:
+      ANIMECARDS_DATA_DIR: /data
+      PRODUCTION: "true"
+      SECURE_COOKIES: "true"
+      TRUST_PROXY_HEADERS: "true"
+    volumes:
+      - animecards_data:/data
+
+volumes:
+  animecards_data:

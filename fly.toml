@@ -1,0 +1,39 @@
+# Fly.io configuration with persistent SQLite volume + automatic HTTPS.
+# Run: fly launch --no-deploy --copy-config
+#      fly volumes create animecards_data --size 1 --region sjc
+#      fly secrets set ANIMECARDS_SECRET_KEY="$(openssl rand -hex 32)" GEMINI_API_KEY="your-key"
+#      fly deploy
+
+app = "animecards-vocab"
+primary_region = "sjc"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PRODUCTION = "true"
+  SECURE_COOKIES = "true"
+  TRUST_PROXY_HEADERS = "true"
+  ANIMECARDS_DATA_DIR = "/data"
+  ALLOW_REGISTRATION = "true"
+  GEMINI_MODEL = "gemini-3-flash-preview"
+  PORT = "8080"
+
+[mounts]
+  source = "animecards_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/healthz"

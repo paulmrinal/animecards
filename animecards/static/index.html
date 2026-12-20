@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="AnimeCards — Chronological Japanese anime vocabulary flashcards with cloud sync and spaced repetition." />
+  <title>AnimeCards — Japanese Vocab</title>
+
+  <!-- iOS Web App / PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AnimeCards" />
+  <meta name="theme-color" content="#fff5f7" id="themeColorMeta" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png" />
+
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.2c.9 0 1.8.8 2.2 2.1.3.9.5 1.9.4 2.8.8-.4 1.8-.6 2.8-.4 1.4.2 2.5 1.1 2.7 2 .2.9-.2 2.1-1.3 2.9-.7.6-1.5 1-2.3 1.2.6.7 1.1 1.6 1.3 2.5.3 1.4-.1 2.7-.9 3.2-.8.5-2.1.5-3.2-.3-.8-.5-1.4-1.2-1.7-1.9-.3.7-.9 1.4-1.7 1.9-1.1.8-2.4.8-3.2.3-.8-.5-1.2-1.8-.9-3.2.2-.9.7-1.8 1.3-2.5-.8-.2-1.6-.6-2.3-1.2-1.1-.8-1.5-2-1.3-2.9.2-.9 1.3-1.8 2.7-2 1-.2 2 0 2.8.4-.1-.9.1-1.9.4-2.8C10.2 3 11.1 2.2 12 2.2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">AnimeCards</h1>
+          <p id="headerSubtitle" class="brand-subtitle">Sign in to sync</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="syncPill" class="glass-panel sync-pill hidden" aria-live="polite" title="Cloud sync status">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="syncText">Synced</span>
+        </div>
+
+        <div id="streakPill" class="glass-panel streak-pill hidden" title="Daily streak">
+          <span aria-hidden="true">🔥</span>
+          <span id="headerStreak">1</span>
+        </div>
+
+        <button id="themeToggleBtn" type="button" aria-label="Toggle dark mode" class="ios-press glass-panel icon-btn">
+          <svg class="icon-sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg class="icon-moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
+        <button id="accountBtn" type="button" aria-label="Account and sync settings" aria-haspopup="dialog" class="ios-press glass-panel icon-btn hidden">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Banner / Toast -->
+    <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- ===================================================================== -->
+    <!-- AUTH GATE VIEW                                                        -->
+    <!-- ===================================================================== -->
+    <main id="authView" class="auth-screen">
+      <div class="glass-card auth-card">
+        <div class="auth-hero">
+          <div class="auth-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2.2c.9 0 1.8.8 2.2 2.1.3.9.5 1.9.4 2.8.8-.4 1.8-.6 2.8-.4 1.4.2 2.5 1.1 2.7 2 .2.9-.2 2.1-1.3 2.9-.7.6-1.5 1-2.3 1.2.6.7 1.1 1.6 1.3 2.5.3 1.4-.1 2.7-.9 3.2-.8.5-2.1.5-3.2-.3-.8-.5-1.4-1.2-1.7-1.9-.3.7-.9 1.4-1.7 1.9-1.1.8-2.4.8-3.2.3-.8-.5-1.2-1.8-.9-3.2.2-.9.7-1.8 1.3-2.5-.8-.2-1.6-.6-2.3-1.2-1.1-.8-1.5-2-1.3-2.9.2-.9 1.3-1.8 2.7-2 1-.2 2 0 2.8.4-.1-.9.1-1.9.4-2.8C10.2 3 11.1 2.2 12 2.2z"/>
+            </svg>
+          </div>
+          <h2 id="authTitle">Welcome back</h2>
+          <p id="authSubtitle">Sign in to sync your Japanese vocabulary decks across iPhone and desktop.</p>
+        </div>
+
+        <div id="authModeTabs" class="segmented" role="tablist" aria-label="Authentication mode">
+          <button id="authTabLogin" type="button" role="tab" aria-selected="true" class="seg-btn is-active">Sign In</button>
+          <button id="authTabRegister" type="button" role="tab" aria-selected="false" class="seg-btn">Create Account</button>
+        </div>
+
+        <form id="authForm" class="stack-sm" autocomplete="on">
+          <div>
+            <label for="authUsername" class="field-label">Username</label>
+            <input id="authUsername" name="username" type="text" required minlength="3" maxlength="32"
+              autocomplete="username" autocapitalize="none" spellcheck="false"
+              placeholder="e.g. kousei" class="text-input" />
+          </div>
+
+          <div>
+            <label for="authPassword" class="field-label">Password</label>
+            <input id="authPassword" name="password" type="password" required minlength="12" maxlength="128"
+              autocomplete="current-password" placeholder="At least 12 characters" class="text-input" />
+          </div>
+
+          <p id="authPasswordHint" class="muted-copy hidden">
+            Use a passphrase of 12+ characters (any characters allowed). Your decks &amp; streak will be persisted privately on the server.
+          </p>
+
+          <button id="authSubmitBtn" type="submit" class="ios-press btn-primary">Sign In</button>
+        </form>
+
+        <p class="auth-footer-note">
+          Tip on iPhone: open in Safari, tap Share → <strong>Add to Home Screen</strong> for a full-screen app experience.
+        </p>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- AUTHENTICATED APP VIEWS                                               -->
+    <!-- ===================================================================== -->
+    <main id="appViews" class="view-section hidden">
+
+      <!-- TAB 1: STUDY -->
+      <section id="view-study" class="view-section" aria-label="Study Session">
+        <div class="study-meta">
+          <div class="study-meta-row">
+            <span id="studyDeckName" class="study-deck-name">Your Lie in April • Ep 1</span>
+            <span id="studyCounter" class="study-counter">1 / 25</span>
+          </div>
+          <div class="progress-track">
+            <div id="studyProgressBar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="studyEmpty" class="hidden glass-panel empty-state">
+          <h3>No cards in this study queue</h3>
+          <p>Generate a new episode deck or select cards from Master.</p>
+          <button id="emptyGoEpisodesBtn" type="button" class="ios-press btn-primary auto-w">Go to Episodes</button>
+        </div>
+
+        <div id="cardStage" class="card-stage">
+          <div id="swipePillPrev" class="swipe-pill swipe-pill-prev" aria-hidden="true">← Prev</div>
+          <div id="swipePillNext" class="swipe-pill swipe-pill-next" aria-hidden="true">Next →</div>
+
+          <div id="card-container" class="card-container" role="button" tabindex="0" aria-pressed="false" aria-label="Flashcard. Press Space or tap to flip.">
+            <div id="flipCardInner" class="flip-card-inner">
+
+              <!-- FRONT FACE -->
+              <div class="flip-face flip-front glass-card">
+                <div class="card-top-row">
+                  <span id="frontScene" class="scene-pill">1 • Opening Narration</span>
+                  <span id="frontStatusBadge" class="status-pill">new</span>
+                </div>
+
+                <div class="card-center">
+                  <div class="word-heading-row">
+                    <h2 id="frontRomaji" class="front-romaji">Haru</h2>
+                    <button id="playWordBtn" type="button" aria-label="Play Japanese word audio" class="audio-btn ios-press">
+                      <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <p id="frontPhonetic" class="front-phonetic">(hah-roo)</p>
+                  <p id="frontJa" class="front-ja" lang="ja">春</p>
+                  <p id="frontMeaning" class="front-meaning">Spring</p>
+                </div>
+
+                <div class="card-footer-stack">
+                  <div class="note-box">
+                    <span aria-hidden="true">💡</span>
+                    <p id="frontMnemonic">'Ha-ru' sounds like 'Ha! Room to bloom!' in spring.</p>
+                  </div>
+                  <p class="flip-hint">Tap to flip</p>
+                </div>
+              </div>
+
+              <!-- BACK FACE -->
+              <div class="flip-face flip-back glass-card">
+                <div class="card-top-row">
+                  <span class="scene-pill indigo">Episode Example</span>
+                  <span id="backStatusBadge" class="status-pill">new</span>
+                </div>
+
+                <div class="card-center">
+                  <div class="word-heading-row">
+                    <p id="backExampleRomaji" class="back-example-romaji">Haru da ne.</p>
+                    <button id="playSentenceBtn" type="button" aria-label="Play Japanese sentence audio" class="audio-btn indigo ios-press">
+                      <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <p id="backExampleJa" class="back-example-ja" lang="ja">春だね。</p>
+                  <p id="backExampleEn" class="back-example-en">It's spring, isn't it?</p>
+                </div>
+
+                <div class="card-footer-stack">
+                  <div class="note-box back-tone">
+                    <span aria-hidden="true">🎧</span>
+                    <p id="backAudioNote">Keep the 'r' light, like a quick tap.</p>
+                  </div>
+                  <p class="flip-hint">Tap to flip back</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div id="ratingBar" class="rating-grid">
+          <button id="rateAgainBtn" type="button" class="ios-press glass-panel rating-btn rating-again">
+            <span>Again</span>
+            <small>New</small>
+          </button>
+          <button id="rateGoodBtn" type="button" class="ios-press glass-panel rating-btn rating-good">
+            <span>Good</span>
+            <small>Learning</small>
+          </button>
+          <button id="rateEasyBtn" type="button" class="ios-press glass-panel rating-btn rating-easy">
+            <span>Easy</span>
+            <small>Mastered</small>
+          </button>
+        </div>
+
+        <p class="controls-caption">Tap to flip · Swipe left/right · ←/→ &amp; Space</p>
+      </section>
+
+      <!-- TAB 2: EPISODES -->
+      <section id="view-episodes" class="view-section stack-md hidden" aria-label="Episodes and Generator">
+        <div class="glass-panel panel-card">
+          <h2 class="panel-title">Generate New Episode</h2>
+          <p class="panel-desc">Generates a chronological Japanese deck via the server-side Gemini proxy and saves each scene directly to your database.</p>
+
+          <div id="geminiStatusChip" class="gemini-status-chip ready">Server Gemini Proxy Ready</div>
+
+          <form id="generateForm" class="stack-sm">
+            <div class="input-row">
+              <label for="animeInput" class="sr-only">Anime Name</label>
+              <input id="animeInput" type="text" placeholder="Anime Name (e.g., Demon Slayer)" required maxlength="120" class="text-input" />
+              <label for="episodeInput" class="sr-only">Episode Number</label>
+              <input id="episodeInput" type="number" min="1" max="2000" value="1" required class="text-input ep-num" />
+            </div>
+
+            <div class="segmented" role="group" aria-label="Coverage depth">
+              <button id="depthStandardBtn" type="button" data-depth="standard" aria-pressed="true" class="depth-btn ios-press seg-btn is-active">
+                Standard (~60–90 words)
+              </button>
+              <button id="depthDeepBtn" type="button" data-depth="deep" aria-pressed="false" class="depth-btn ios-press seg-btn">
+                Deep (~120–180+ words)
+              </button>
+            </div>
+
+            <label class="toggle-row" for="autoMineToggle">
+              <span class="toggle-label">Auto-mine missing words from example sentences</span>
+              <span class="switch-wrap">
+                <input id="autoMineToggle" type="checkbox" checked class="sr-only" />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-thumb" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            <button id="generateBtn" type="submit" class="ios-press btn-primary">Generate Episode Deck</button>
+
+            <div id="generateProgressWrap" class="hidden">
+              <div class="gen-progress-row">
+                <span id="generateProgressText">Generating scene 1 of 3…</span>
+                <span id="generateProgressPct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="generateProgressBar" class="progress-fill"></div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <details class="glass-panel panel-card">
+          <summary class="accordion-summary">
+            <div>
+              <h2 class="panel-title">Subtitle Upload / Paste (.srt / .ass)</h2>
+              <p class="muted-copy">Extract Japanese vocabulary directly from a transcript</p>
+            </div>
+            <span class="accordion-caret" aria-hidden="true">▾</span>
+          </summary>
+          <div class="stack-sm">
+            <div class="input-row">
+              <label for="subAnimeInput" class="sr-only">Subtitle Anime Name</label>
+              <input id="subAnimeInput" type="text" placeholder="Anime Name" maxlength="120" class="text-input compact" />
+              <label for="subEpInput" class="sr-only">Subtitle Episode Number</label>
+              <input id="subEpInput" type="number" min="1" max="2000" value="1" class="text-input compact ep-num" />
+            </div>
+            <label class="ios-press upload-drop" for="subtitleFileInput">
+              Upload .srt / .ass / .txt File (max 512 KB)
+              <input id="subtitleFileInput" type="file" accept=".srt,.ass,.ssa,.txt" class="sr-only" />
+            </label>
+            <label for="subtitlePasteInput" class="sr-only">Subtitle Transcript Text</label>
+            <textarea id="subtitlePasteInput" rows="3" placeholder="Or paste subtitle dialogue here..." class="textarea-input"></textarea>
+            <button id="extractSubBtn" type="button" class="ios-press btn-indigo">Extract Vocabulary Deck</button>
+          </div>
+        </details>
+
+        <div>
+          <div class="section-header-row">
+            <h2 class="section-label">Saved Episodes</h2>
+            <span id="episodeCountLabel" class="count-label">0 episodes</span>
+          </div>
+          <div id="episodesList" class="stack-sm"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MASTER -->
+      <section id="view-master" class="view-section stack-sm pb-master-extra hidden" aria-label="Master Vocabulary">
+        <div class="glass-panel segmented" role="tablist" aria-label="Master view mode">
+          <button id="masterModeWordsBtn" type="button" role="tab" aria-selected="true" class="ios-press seg-btn is-active">By Words</button>
+          <button id="masterModeEpisodesBtn" type="button" role="tab" aria-selected="false" class="ios-press seg-btn">By Episodes</button>
+        </div>
+
+        <div class="glass-panel panel-card stack-sm">
+          <label for="masterSearchInput" class="sr-only">Search vocabulary</label>
+          <input id="masterSearchInput" type="search" placeholder="Search Japanese, romaji, meaning, or anime…" class="text-input compact" />
+          <div class="filter-row" role="group" aria-label="Filter by mastery status">
+            <button data-status="all" type="button" aria-pressed="true" class="filter-pill is-active">All</button>
+            <button data-status="new" type="button" aria-pressed="false" class="filter-pill">New</button>
+            <button data-status="learning" type="button" aria-pressed="false" class="filter-pill">Learning</button>
+            <button data-status="mastered" type="button" aria-pressed="false" class="filter-pill">Mastered</button>
+          </div>
+        </div>
+
+        <div class="section-header-row">
+          <span id="masterCountLabel" class="count-label">0 words</span>
+          <div>
+            <button id="selectAllBtn" type="button" class="text-link-btn">Select All</button>
+            <button id="clearSelectionBtn" type="button" class="text-link-btn muted">Clear</button>
+          </div>
+        </div>
+
+        <div id="masterWordsList" class="stack-sm"></div>
+        <div id="masterEpisodesList" class="stack-sm hidden"></div>
+
+        <div id="stickyStudyBar" class="sticky-study-bar hidden">
+          <div class="sticky-study-inner">
+            <div class="glass-panel sticky-study-card">
+              <span class="count-label"><strong id="selectedCount">0</strong> selected</span>
+              <button id="studySelectedBtn" type="button" class="ios-press btn-primary auto-w">Study Selected (0 cards)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: STATS -->
+      <section id="view-stats" class="view-section stack-md hidden" aria-label="Progress and Backup">
+        <div class="stats-grid">
+          <div class="glass-panel stat-card">
+            <p class="stat-kicker">Total Words</p>
+            <p id="statTotalWords" class="stat-value">0</p>
+          </div>
+          <div class="glass-panel stat-card">
+            <p class="stat-kicker">Mastered</p>
+            <p id="statMastered" class="stat-value emerald">0</p>
+          </div>
+          <div class="glass-panel stat-card">
+            <p class="stat-kicker">Learning</p>
+            <p id="statLearning" class="stat-value amber">0</p>
+          </div>
+          <div class="glass-panel stat-card">
+            <p class="stat-kicker">Daily Streak</p>
+            <p id="statStreak" class="stat-value sakura">1</p>
+          </div>
+        </div>
+
+        <div class="glass-panel panel-card stack-sm">
+          <div class="study-meta-row">
+            <h2 class="panel-title">Mastery Breakdown</h2>
+            <span id="statTotalReviews" class="count-label">0 reviews</span>
+          </div>
+          <div>
+            <div class="bar-row-label"><span>Mastered</span><span id="barMasteredLabel">0%</span></div>
+            <div class="progress-track tall"><div id="barMastered" class="progress-fill emerald"></div></div>
+          </div>
+          <div>
+            <div class="bar-row-label"><span>Learning</span><span id="barLearningLabel">0%</span></div>
+            <div class="progress-track tall"><div id="barLearning" class="progress-fill amber"></div></div>
+          </div>
+          <div>
+            <div class="bar-row-label"><span>New</span><span id="barNewLabel">0%</span></div>
+            <div class="progress-track tall"><div id="barNew" class="progress-fill slate"></div></div>
+          </div>
+        </div>
+
+        <div class="glass-panel panel-card">
+          <h2 class="panel-title">Recent Session Log</h2>
+          <div id="sessionHistoryList">
+            <p class="muted-copy">Rate a card in Study to start logging sessions!</p>
+          </div>
+        </div>
+
+        <div class="glass-panel panel-card stack-sm">
+          <h2 class="panel-title">Cloud Backup &amp; Reset</h2>
+          <p class="muted-copy">Compatible with your previous AnimeCards JSON backups. Importing replaces your cloud decks.</p>
+          <div class="two-col-grid">
+            <button id="exportJsonBtn" type="button" class="ios-press btn-dark">Export JSON</button>
+            <label class="ios-press btn-secondary" for="importJsonInput">
+              Import JSON
+              <input id="importJsonInput" type="file" accept="application/json,.json" class="sr-only" />
+            </label>
+          </div>
+          <button id="resetAllDataBtn" type="button" aria-haspopup="dialog" class="ios-press btn-danger-soft">
+            Reset All Data
+          </button>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Fixed Bottom iOS Tab Bar -->
+  <nav id="bottomNavWrap" class="bottom-nav-wrap hidden" aria-label="Primary navigation">
+    <div class="bottom-nav-inner">
+      <div class="glass-panel bottom-nav">
+        <button data-tab="study" type="button" aria-current="page" class="tab-btn ios-press is-active">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <span>Study</span>
+        </button>
+
+        <button data-tab="episodes" type="button" class="tab-btn ios-press">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+          </svg>
+          <span>Episodes</span>
+        </button>
+
+        <button data-tab="master" type="button" class="tab-btn ios-press">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+          </svg>
+          <span>Master</span>
+        </button>
+
+        <button data-tab="stats" type="button" class="tab-btn ios-press">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <span>Stats</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Account & Security Modal -->
+  <dialog id="accountDialog" class="modal-dialog" aria-labelledby="accountDialogTitle">
+    <div class="glass-card modal-card stack-md">
+      <div class="modal-header">
+        <h2 id="accountDialogTitle" class="modal-title">Account &amp; Sync</h2>
+        <button id="closeAccountDialogBtn" type="button" class="text-link-btn muted" aria-label="Close account modal">Close</button>
+      </div>
+
+      <p class="muted-copy">Signed in as <strong id="accountUsernameLabel"></strong>. Progress, streaks, and decks sync automatically across your iPhone and desktop.</p>
+
+      <form id="changePasswordForm" class="stack-sm">
+        <h3 class="panel-title">Change Password</h3>
+        <div>
+          <label for="currentPasswordInput" class="field-label">Current Password</label>
+          <input id="currentPasswordInput" type="password" required autocomplete="current-password" class="text-input compact" />
+        </div>
+        <div>
+          <label for="newPasswordInput" class="field-label">New Password (12+ chars)</label>
+          <input id="newPasswordInput" type="password" required minlength="12" maxlength="128" autocomplete="new-password" class="text-input compact" />
+        </div>
+        <button id="changePasswordBtn" type="submit" class="ios-press btn-secondary">Update Password</button>
+      </form>
+
+      <div class="stack-sm">
+        <button id="logoutBtn" type="button" class="ios-press btn-danger-soft">Sign Out (All Devices)</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Accessible Confirmation Modal (replaces native confirm()) -->
+  <dialog id="confirmDialog" class="modal-dialog" aria-labelledby="confirmDialogTitle">
+    <div class="glass-card modal-card">
+      <h2 id="confirmDialogTitle" class="modal-title">Confirm Action</h2>
+      <p id="confirmDialogMessage" class="muted-copy"></p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" type="button" class="ios-press btn-secondary">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="ios-press btn-danger">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

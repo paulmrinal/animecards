@@ -1,0 +1,27 @@
+# Render Blueprint configuration (Free Web Service + Permanent External Postgres).
+# Note: Render's built-in Free Postgres expires after 30 days, so DATABASE_URL
+# prompts for a permanent free PostgreSQL URL (e.g., Neon: https://neon.tech).
+
+services:
+  - type: web
+    name: animecards
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: PRODUCTION
+        value: "true"
+      - key: SECURE_COOKIES
+        value: "true"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: ALLOW_REGISTRATION
+        value: "true"
+      - key: GEMINI_MODEL
+        value: "gemini-3-flash-preview"
+      - key: ANIMECARDS_SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
